@@ -9,13 +9,10 @@ fi
 
 if steam-is-active; then
 	echo "power-hooks/steam: in use — leaving running on battery"
-	notify-send -a power-hooks -u low "Steam" "Left running (in use on battery)" 2>/dev/null || true
 	exit 0
 fi
 
 echo "power-hooks/steam: idle — shutting down on battery"
-notify-send -a power-hooks -u low "Steam" "Stopping (on battery, not in use)" 2>/dev/null || true
-
 steam -shutdown >/dev/null 2>&1 || true
 
 # Graceful shutdown can take a few seconds; force leftovers if needed.
