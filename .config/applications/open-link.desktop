@@ -1,7 +1,8 @@
-[Desktop entry]
-
+[Desktop Entry]
 Type=Application
 Version=1.0
-Name="Open Link"
+Name=Open Link
+Comment=Open a URL in the browser on the active workspace (~/bin/open-link)
 Exec=/home/bennett/bin/open-link %u
+NoDisplay=true
 MimeType=x-scheme-handler/unknown;x-scheme-handler/about;x-scheme-handler/https;x-scheme-handler/http;text/html;

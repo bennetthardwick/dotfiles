@@ -6,10 +6,12 @@
 ------------------
 
 hl.monitor({ output = "DP-3", mode = "highres", position = "auto", scale = 1.5 })
-hl.monitor({ output = "DP-2", mode = "highres", position = "auto", scale = 1 })
 hl.monitor({ output = "DP-1", mode = "highres", position = "auto", scale = 1.5 })
 hl.monitor({ output = "HDMI-A-1", mode = "highres", position = "auto", scale = 1 })
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
+
+-- This monitor is fake
+hl.monitor({ output = "DP-2", disabled = true, mode = "highres", position = "auto", scale = 1 })
 
 -------------------
 ---- AUTOSTART ----
@@ -18,15 +20,15 @@ hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
 local prefix = ""
 
 if os.getenv("STARTED_WITH_UWSM") then
-    prefix = "uwsm app -- "
+	prefix = "uwsm app -- "
 end
 
 local exec_cmd = function(arg)
-    hl.exec_cmd(prefix .. arg)
+	hl.exec_cmd(prefix .. arg)
 end
 
 local bind_cmd = function(arg)
-    return hl.dsp.exec_cmd(prefix .. arg)
+	return hl.dsp.exec_cmd(prefix .. arg)
 end
 
 hl.on("hyprland.start", function()
@@ -161,10 +163,7 @@ local mainMod = "SUPER"
 
 hl.bind(mainMod .. " + SHIFT + Q", hl.dsp.window.close())
 hl.bind(mainMod .. " + return", bind_cmd("terminal"))
-hl.bind(
-	mainMod .. " + D",
-	bind_cmd("bemenu-run --single-instance --tf '#458588' --hf '#458588' -H 30 -b")
-)
+hl.bind(mainMod .. " + D", bind_cmd("bemenu-run --single-instance --tf '#458588' --hf '#458588' -H 30 -b"))
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
 
 hl.bind(mainMod .. " + N", bind_cmd("note-quick-gui"))

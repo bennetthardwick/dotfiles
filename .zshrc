@@ -14,6 +14,8 @@ safe_source_zsh() {
 
 safe_source $HOME/.bashrc
 
+unsetopt beep
+
 export LANG=en_AU.UTF-8
 export LC_ALL=en_AU.UTF-8
 export GPG_TTY=$(tty)
@@ -216,12 +218,9 @@ alias ....="cd ../../../"
 alias gti=git
 
 worktree() {
-	tab="$(zellij action current-tab-info --json | jq '.tab_id')"
-	git worktree-branch "$1" || return $?
-	cd $(cat $HOME/.latest-git-worktree-branch) || return $?
-	zellij action go-to-tab-by-id "$tab" || return $?
-	zellij run -- claude || return $?
-	nvim
+	local dir
+	dir="$(worktree-dir "$1")" || return
+	cd "$dir"
 }
 
 uzip() {
@@ -234,14 +233,13 @@ tzip() {
 	cd $directory
 }
 
-kill_port() { 
+kill_port() {
 	kill -9 "$(lsof -i :$1 -sTCP:LISTEN -t)" || true
 }
 
-kill_8080() { 
+kill_8080() {
 	kill_port 8080
 }
-
 
 # Added by Antigravity CLI installer
 export PATH="/home/bennett/.local/bin:$PATH"

@@ -1,7 +1,8 @@
-[Desktop entry]
-
+[Desktop Entry]
 Type=Application
 Version=1.0
-Name="Open Image"
-Exec=/home/bennett/bin/open-image %u
-MimeType=image/png;image/jpg;image/jpeg;image/gif;
+Name=Open Image
+Comment=Open an image with loupe or imv (~/bin/open-image)
+Exec=/home/bennett/bin/open-image %f
+NoDisplay=true
+MimeType=image/png;image/jpeg;image/gif;

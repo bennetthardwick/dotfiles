@@ -1,6 +1,6 @@
-[Desktop entry]
-
+[Desktop Entry]
 Type=Application
 Version=1.0
-Name="Send to Tower"
-Exec=/home/bennett/bin/send-to-tower %u
+Name=Send to Tower
+Comment=Copy a file or folder to tower:/files/Inbox with rclone (~/bin/send-to-tower)
+Exec=/home/bennett/bin/send-to-tower %f

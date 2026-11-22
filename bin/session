@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+if [ $# -lt 1 ]; then
+	echo "usage: session <branch> [claude args...]" >&2
+	exit 1
+fi
+
+dir="$(worktree-dir "$1")"
+shift
+cd "$dir"
+exec claude "$@"

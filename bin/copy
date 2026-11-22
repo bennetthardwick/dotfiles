@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Copy text to the clipboard. Uses wl-copy in a local Wayland session, and an OSC 52 escape
+# sequence everywhere else (SSH, no display), which the terminal turns into a clipboard write.
+#
+# Usage: copy [text...]
+#        command | copy
+set -euo pipefail
+
+if (($# > 0)); then
+  text="$*"
+else
+  text=$(cat)
+fi
+
+if [[ -n ${WAYLAND_DISPLAY:-} && -z ${SSH_CONNECTION:-} ]] && command -v wl-copy >/dev/null; then
+  printf %s "$text" | wl-copy
+  exit 0
+fi
+
+# Find a terminal to write the escape sequence to. /dev/tty is missing when the caller has no
+# controlling terminal (e.g. a sandboxed shell), so fall back to the nearest ancestor's tty.
+find_tty() {
+  if { : >/dev/tty; } 2>/dev/null; then
+    echo /dev/tty
+    return
+  fi
+  local pid=$$ tty
+  while ((pid > 1)); do
+    tty=$(ps -o tty= -p "$pid" | tr -d ' ')
+    if [[ -n $tty && $tty != "?" && -w /dev/$tty ]]; then
+      echo "/dev/$tty"
+      return
+    fi
+    pid=$(ps -o ppid= -p "$pid" | tr -d ' ')
+  done
+  return 1
+}
+
+if ! tty_path=$(find_tty); then
+  echo "copy: no terminal found for OSC 52" >&2
+  exit 1
+fi
+
+payload=$(printf %s "$text" | base64 | tr -d '\n')
+osc=$'\e]52;c;'"$payload"$'\a'
+
+# tmux and screen only forward the sequence to the outer terminal when it's wrapped in a DCS
+# passthrough. Zellij forwards it as is.
+if [[ -n ${TMUX:-} ]]; then
+  osc=$'\ePtmux;\e'"$osc"$'\e\\'
+elif [[ ${TERM:-} == screen* ]]; then
+  osc=$'\eP'"$osc"$'\e\\'
+fi
+
+printf %s "$osc" >"$tty_path"
