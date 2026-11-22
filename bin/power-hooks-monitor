@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Watch AC adapter changes and run power-hooks.
+set -euo pipefail
+
+STATE_FILE="${XDG_RUNTIME_DIR:-/tmp}/power-hooks-ac-online"
+
+ac_online() {
+	local type_file supply
+	for type_file in /sys/class/power_supply/*/type; do
+		[[ -f "$type_file" ]] || continue
+		if [[ "$(cat "$type_file")" == "Mains" ]]; then
+			supply="$(dirname "$type_file")"
+			cat "$supply/online"
+			return 0
+		fi
+	done
+	# No mains device — treat as on AC so we do not kill apps unexpectedly.
+	echo 1
+}
+
+apply_if_changed() {
+	local online="$1"
+	local prev=""
+	[[ -f "$STATE_FILE" ]] && prev="$(cat "$STATE_FILE")"
+	if [[ "$online" == "$prev" ]]; then
+		return 0
+	fi
+	echo "$online" >"$STATE_FILE"
+	if [[ "$online" == "1" ]]; then
+		run-power-hooks ac
+	else
+		run-power-hooks battery
+	fi
+}
+
+# Sync to the current adapter state on start.
+apply_if_changed "$(ac_online)"
+
+# Debounced udev stream: several events fire per plug/unplug.
+udevadm monitor --udev --subsystem-match=power_supply | while read -r _; do
+	sleep 0.4
+	apply_if_changed "$(ac_online)" || true
+done

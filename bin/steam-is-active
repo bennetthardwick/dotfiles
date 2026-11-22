@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Exit 0 if Steam looks actively in use (visible window or a game running).
+# Exit 1 if Steam is only tray/silent background — safe to shut down.
+set -euo pipefail
+
+# A launched Steam game sets SteamAppId (non-empty, not 0) in its environment.
+steam_game_running() {
+	local environ
+	for environ in /proc/[0-9]*/environ; do
+		# Kernel may deny some environ reads even when -r looks true.
+		if grep -zEq '^SteamAppId=[1-9]' "$environ" 2>/dev/null; then
+			return 0
+		fi
+	done
+	return 1
+}
+
+# Visible (mapped, not hidden) Steam / game / gamescope windows in Hyprland.
+steam_window_visible() {
+	command -v hyprctl >/dev/null 2>&1 || return 1
+	[[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" || -n "${WAYLAND_DISPLAY:-}" ]] || return 1
+
+	hyprctl clients -j 2>/dev/null | jq -e '
+		any(.[];
+			(.mapped == true) and (.hidden != true) and (
+				((.class // "") | test("^(steam|steam_app_|gamescope)"; "i"))
+				or ((.initialClass // "") | test("^(steam|steam_app_|gamescope)"; "i"))
+				or ((.title // "") | test("Steam Big Picture"; "i"))
+			)
+		)
+	' >/dev/null 2>&1
+}
+
+if steam_game_running; then
+	exit 0
+fi
+if steam_window_visible; then
+	exit 0
+fi
+exit 1

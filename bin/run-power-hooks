@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Run executable hooks for the current power mode: ac | battery
+set -euo pipefail
+
+mode="${1:-}"
+if [[ "$mode" != "ac" && "$mode" != "battery" ]]; then
+	echo "usage: run-power-hooks <ac|battery>" >&2
+	exit 2
+fi
+
+self_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+hooks_root="$self_dir/power-hooks"
+hook_dir="$hooks_root/${mode}.d"
+
+if [[ ! -d "$hook_dir" ]]; then
+	echo "power-hooks: missing $hook_dir" >&2
+	exit 0
+fi
+
+shopt -s nullglob
+hooks=("$hook_dir"/*)
+if ((${#hooks[@]} == 0)); then
+	exit 0
+fi
+
+echo "power-hooks: running $mode hooks"
+for hook in "${hooks[@]}"; do
+	[[ -x "$hook" && -f "$hook" ]] || continue
+	echo "power-hooks: + $(basename "$hook")"
+	if ! "$hook"; then
+		echo "power-hooks: hook failed: $hook" >&2
+	fi
+done

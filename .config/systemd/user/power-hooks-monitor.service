@@ -1,0 +1,14 @@
+[Unit]
+Description=Run power-hooks on AC plug/unplug
+Documentation=file://%h/bin/power-hooks/README.md
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=%h/bin/power-hooks-monitor
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target
