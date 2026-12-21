@@ -100,14 +100,14 @@ for d in $(find $HOME/.local/bin/ -type d -name bin); do
 	export PATH="$d:$PATH"
 done
 
-if [ -d "$HOME/.local/opt/google-cloud-sdk/" ]; then
-	source "$HOME/.local/opt/google-cloud-sdk/completion.zsh.inc"
-	source "$HOME/.local/opt/google-cloud-sdk/path.zsh.inc"
-fi
+# if [ -d "$HOME/.local/opt/google-cloud-sdk/" ]; then
+# 	source "$HOME/.local/opt/google-cloud-sdk/completion.zsh.inc"
+# 	source "$HOME/.local/opt/google-cloud-sdk/path.zsh.inc"
+# fi
 
-if [ -d "/opt/google-cloud-cli/bin/" ]; then
-	export PATH="/opt/google-cloud-cli/bin/:$PATH"
-fi
+# if [ -d "/opt/google-cloud-cli/bin/" ]; then
+# 	export PATH="/opt/google-cloud-cli/bin/:$PATH"
+# fi
 
 if [ -f "/opt/homebrew/bin/brew" ]; then
 	eval "$(/opt/homebrew/bin/brew shellenv)"
@@ -216,12 +216,6 @@ alias ..="cd .."
 alias ...="cd ../../"
 alias ....="cd ../../../"
 alias gti=git
-
-worktree() {
-	local dir
-	dir="$(worktree-dir "$1")" || return
-	cd "$dir"
-}
 
 uzip() {
 	unzip $1 -d ${1%.zip}

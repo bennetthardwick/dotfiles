@@ -6,9 +6,6 @@ try() {
 	fi
 }
 
-if [[ "$1" = "work" ]]; then
-	try firefox-work
-fi
 
 try firefox
 try chromium

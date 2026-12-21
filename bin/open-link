@@ -9,11 +9,11 @@ sleep 0.5
 
 WORKSPACE_FILTER=$(hyprctl monitors -j | jq -r '. | map(.activeWorkspace.id) | map(".workspace.id == \(.)") | join(" or ")')
 # Get a browser that is on currently active workspaces
-BROWSER_TO_OPEN=$(hyprctl clients -j | jq -r ".[] | select(.class == \"firefox\" or .class == \"firefox-work\" or .class == \"chromium\") | select($WORKSPACE_FILTER) | .class" | head -n 1)
+BROWSER_TO_OPEN=$(hyprctl clients -j | jq -r ".[] | select(.class == \"firefox\" or .class == \"chromium\") | select($WORKSPACE_FILTER) | .class" | head -n 1)
 
 if [[ -z "$BROWSER_TO_OPEN" ]]; then
 	# Get the last active one then!
-	BROWSER_TO_OPEN=$(hyprctl clients -j | jq -s -r ".[] | sort_by(.focusHistoryID) | .[] | select(.class == \"firefox\" or .class == \"firefox-work\" or .class == \"chromium\") | .class" | head -n 1)
+	BROWSER_TO_OPEN=$(hyprctl clients -j | jq -s -r ".[] | sort_by(.focusHistoryID) | .[] | select(.class == \"firefox\" or .class == \"chromium\") | .class" | head -n 1)
 fi
 
 domain=$(echo $1 | awk -F[/:] '{print $4}')
@@ -24,9 +24,7 @@ if [[ ${personal_only_domains[@]} =~ "\<${domain}\>" ]]; then
 	BROWSER_TO_OPEN="firefox"
 fi
 
-if [ "$BROWSER_TO_OPEN" = "firefox-work" ]; then
-	firefox-work --url $1
-elif [ "$BROWSER_TO_OPEN" = "firefox" ]; then
+if [ "$BROWSER_TO_OPEN" = "firefox" ]; then
 	firefox --url $1
 else
 	chromium $1
