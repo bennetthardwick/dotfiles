@@ -45,27 +45,15 @@ USER="bennett"
 DEFAULT_USER=$(whoami)
 
 ZSH_CUSTOM="$HOME/.config/zsh-custom"
-
-if [ -d "$HOME/.oh-my-zsh" ]; then
-	ZSH=$HOME/.oh-my-zsh
-else
-	ZSH=/usr/share/oh-my-zsh/
-fi
-
-ZSH_THEME="gitster"
-DISABLE_AUTO_UPDATE="true"
+ZSH_CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
+[[ -d "$ZSH_CACHE_DIR" ]] || mkdir -p "$ZSH_CACHE_DIR"
 
 export EDITOR="nvim"
 export VISUAL="nvim"
 export SHELL="$(which zsh)"
 
-ZSH_CACHE_DIR=$HOME/.cache/oh-my-zsh
-
-if [[ ! -d $ZSH_CACHE_DIR ]]; then
-	mkdir -p $ZSH_CACHE_DIR
-fi
-
-safe_source_zsh $ZSH/oh-my-zsh.sh
+safe_source_zsh "$ZSH_CUSTOM/defaults.zsh"
+safe_source_zsh "$ZSH_CUSTOM/themes/gitster.zsh-theme"
 
 safe_source /opt/miniconda3/etc/profile.d/conda.sh
 
@@ -150,9 +138,14 @@ fi
 # Include functions in the `.zfunc` folder
 fpath+=~/.zfunc
 
-if type "compinit" 2>&1 >/dev/null; then
-	compinit -C
+autoload -Uz compinit
+ZSH_COMPDUMP="$ZSH_CACHE_DIR/zcompdump-${ZSH_VERSION}"
+if () { (( $# )) } "$ZSH_COMPDUMP"(N.mh-24); then
+	compinit -C -d "$ZSH_COMPDUMP"
+else
+	compinit -i -d "$ZSH_COMPDUMP"
 fi
+autoload -U +X bashcompinit && bashcompinit
 
 if [[ -o interactive ]] && command -v zoxide >/dev/null 2>&1; then
 	eval "$(zoxide init zsh)"

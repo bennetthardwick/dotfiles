@@ -60,7 +60,6 @@ sudo pacman -S --noconfirm neovim vim base-devel --needed
 # E.g.
 # make -j24
 
-maybe_aur oh-my-zsh-git
 maybe_aur ttf-font-awesome-4
 
 GRUVBOX_GTK_FOLDER=$HOME/.themes/Gruvbox/
