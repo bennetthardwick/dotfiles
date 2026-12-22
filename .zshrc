@@ -115,6 +115,10 @@ fi
 
 export PATH="$PATH:/Applications/Docker.app/Contents/Resources/bin/"
 
+if [ -n "${XDG_RUNTIME_DIR:-}" ] && [ -S "${XDG_RUNTIME_DIR}/podman/podman.sock" ]; then
+	export DOCKER_HOST="unix://${XDG_RUNTIME_DIR}/podman/podman.sock"
+fi
+
 # On Mac if LLVM was installed using brew then use that instead of the system
 if [ -d "/opt/homebrew/opt/llvm/" ]; then
 	export PATH="/opt/homebrew/opt/llvm/bin:$PATH"
